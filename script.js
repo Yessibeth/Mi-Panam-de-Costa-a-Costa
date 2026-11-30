@@ -33,6 +33,7 @@ function ir(clave, primera = false) {
   const i = SECUENCIA.indexOf(clave);
   if (i < 0) return;
   estado.pos = i;
+  detenerExplora();                     // corta el audio de EXPLORA al cambiar de pantalla
   const esMod = clave.startsWith('mod');
   const idPantalla = esMod ? 'pantalla-modulo' : 'pantalla-' + clave;
 
@@ -230,15 +231,42 @@ function sonido(tipo) {               // 'ok' = acierto, 'error' = fallo (Web Au
   });
 }
 
+// Audio del botón EXPLORA (portada)
+let audioExplora = null;
+function detenerExplora() {
+  if (audioExplora) { audioExplora.pause(); audioExplora = null; }
+  const b = $('btnExplora');
+  if (b) b.classList.remove('sonando');
+}
+
 function initAudio() {
   $('btnMute').addEventListener('click', () => {
     estado.mudo = !estado.mudo;
+    if (estado.mudo) detenerExplora();
     if (estado.mudo && 'speechSynthesis' in window) speechSynthesis.cancel();
     $('btnMute').textContent = estado.mudo ? '🔇' : '🔊';
     $('btnMute').setAttribute('aria-pressed', String(estado.mudo));
     $('btnMute').setAttribute('aria-label', estado.mudo ? 'Activar sonido' : 'Silenciar sonido');
   });
-  $('volumen').addEventListener('input', e => { estado.volumen = Number(e.target.value); });
+  $('volumen').addEventListener('input', e => {
+    estado.volumen = Number(e.target.value);
+    if (audioExplora) audioExplora.volume = estado.volumen;
+  });
+
+  // EXPLORA: toca para escuchar el audio de bienvenida (2.º toque = detener)
+  const bEx = $('btnExplora');
+  if (bEx) {
+    bEx.addEventListener('click', () => {
+      if (audioExplora) { detenerExplora(); return; }
+      if (estado.mudo) return;
+      if ('speechSynthesis' in window) speechSynthesis.cancel();
+      audioExplora = new Audio('audio/explora.mp3');
+      audioExplora.volume = estado.volumen;
+      audioExplora.addEventListener('ended', detenerExplora);
+      audioExplora.play().catch(detenerExplora);
+      bEx.classList.add('sonando');
+    });
+  }
 }
 
 /* ---------- 6. PARTÍCULAS DEL BOSQUE (hojas y luciérnagas) ---------- */
