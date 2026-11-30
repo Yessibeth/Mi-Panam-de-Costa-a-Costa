@@ -2692,3 +2692,23 @@ dialog.ficha{padding:0;width:min(640px,94vw);max-width:none;max-height:90vh;over
   transform: translate(3px, 3px);
   box-shadow: 1px 1px 0 #000;
 }
+/* EXPLORA como botón: quita el estilo de botón y mantiene el aspecto del texto */
+.btn-explora {
+  background: none;
+  border: 0;
+  padding: 4px 14px;
+  font: inherit;
+  color: inherit;
+  letter-spacing: inherit;
+  cursor: pointer;
+  border-radius: 999px;
+  animation: latido 1.8s ease-in-out infinite;
+}
+.btn-explora:hover,
+.btn-explora:focus-visible {
+  outline: 3px solid #ffd600;
+  outline-offset: 4px;
+}
+.btn-explora.sonando { animation: none; text-shadow: 0 0 12px #ffd600; }
+@keyframes latido { 50% { transform: scale(1.08); } }
+@media (prefers-reduced-motion: reduce) { .btn-explora { animation: none; } }
