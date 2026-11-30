@@ -2658,3 +2658,37 @@ dialog.ficha{padding:0;width:min(640px,94vw);max-width:none;max-height:90vh;over
   .arm3-der { left: 8px; right: 8px; top: auto; bottom: 8px; width: auto; max-height: 42vh; }
   .arm3-der .arm2-grid { grid-template-columns: repeat(3, 1fr) !important; }
 }
+/* Botón estilo cómic */
+.btn-comic {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 10px 20px;
+  font-family: 'Comic Sans MS', 'Bangers', 'Chalkboard SE', cursive, sans-serif;
+  font-size: 1.1rem;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  text-decoration: none;
+  color: #fff;
+  background: #e53935;
+  border: 3px solid #000;
+  border-radius: 12px;
+  box-shadow: 4px 4px 0 #000;
+  text-shadow: 2px 2px 0 #000;
+  transform: rotate(-3deg);
+  transition: transform .15s, box-shadow .15s;
+  white-space: nowrap;
+}
+.btn-comic:hover,
+.btn-comic:focus-visible {
+  transform: rotate(0deg) scale(1.08);
+  box-shadow: 6px 6px 0 #000;
+  background: #ff5252;
+  outline: 3px solid #ffd600;
+  outline-offset: 2px;
+}
+.btn-comic:active {
+  transform: translate(3px, 3px);
+  box-shadow: 1px 1px 0 #000;
+}
