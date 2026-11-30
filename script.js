@@ -231,10 +231,14 @@ function sonido(tipo) {               // 'ok' = acierto, 'error' = fallo (Web Au
   });
 }
 
-// Audio del botón EXPLORA (portada)
-let audioExplora = null;
+// Voz del botón EXPLORA (portada): lee este texto igual que Foxy
+const TEXTO_EXPLORA = '¡Hola, explorador! Bienvenido a Sendero del Saber. Hoy vamos a descubrir las comarcas de Panamá: dónde están, cómo son y qué las hace especiales. ¡Toca Empieza para comenzar la aventura!';
+let audioExplora = null;   // guarda la lectura en curso (null = nada sonando)
 function detenerExplora() {
-  if (audioExplora) { audioExplora.pause(); audioExplora = null; }
+  if (audioExplora) {
+    audioExplora = null;
+    if ('speechSynthesis' in window) speechSynthesis.cancel();
+  }
   const b = $('btnExplora');
   if (b) b.classList.remove('sonando');
 }
@@ -256,14 +260,16 @@ function initAudio() {
   // EXPLORA: toca para escuchar el audio de bienvenida (2.º toque = detener)
   const bEx = $('btnExplora');
   if (bEx) {
-    bEx.addEventListener('click', () => {
-      if (audioExplora) { detenerExplora(); return; }
-      if (estado.mudo) return;
-      if ('speechSynthesis' in window) speechSynthesis.cancel();
-      audioExplora = new Audio('audio/explora.mp3');
-      audioExplora.volume = estado.volumen;
-      audioExplora.addEventListener('ended', detenerExplora);
-      audioExplora.play().catch(detenerExplora);
+     bEx.addEventListener('click', () => {
+      if (audioExplora) { detenerExplora(); return; }          // 2.º toque = detener
+      if (estado.mudo || !('speechSynthesis' in window)) return;
+      speechSynthesis.cancel();
+      const u = new SpeechSynthesisUtterance(TEXTO_EXPLORA);
+      u.lang = 'es-419';
+      u.volume = estado.volumen;
+      u.onend = u.onerror = () => { if (audioExplora === u) detenerExplora(); };
+      audioExplora = u;
+      speechSynthesis.speak(u);
       bEx.classList.add('sonando');
     });
   }
