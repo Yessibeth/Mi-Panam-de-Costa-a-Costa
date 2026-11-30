@@ -232,7 +232,7 @@ function sonido(tipo) {               // 'ok' = acierto, 'error' = fallo (Web Au
 }
 
 // Voz del botón EXPLORA (portada): lee este texto igual que Foxy
-const TEXTO_EXPLORA = '¡Hola, explorador! Bienvenido a Sendero del Saber. Hoy vamos a descubrir las comarcas de Panamá: dónde están, cómo son y qué las hace especiales. ¡Toca Empieza para comenzar la aventura!';
+const TEXTO_EXPLORA = 'Comarcas de Panamá. Cuarto grado, Ciencias Sociales. Descubre dónde están, cómo son y qué las hace especiales.';
 let audioExplora = null;   // guarda la lectura en curso (null = nada sonando)
 function detenerExplora() {
   if (audioExplora) {
@@ -260,17 +260,24 @@ function initAudio() {
   // EXPLORA: toca para escuchar el audio de bienvenida (2.º toque = detener)
   const bEx = $('btnExplora');
   if (bEx) {
-     bEx.addEventListener('click', () => {
+         bEx.addEventListener('click', () => {
       if (audioExplora) { detenerExplora(); return; }          // 2.º toque = detener
-      if (estado.mudo || !('speechSynthesis' in window)) return;
+      if (!('speechSynthesis' in window)) { console.error('EXPLORA: este navegador no tiene voz'); return; }
+      if (estado.mudo) { console.warn('EXPLORA: el sonido está silenciado (🔇)'); return; }
       speechSynthesis.cancel();
       const u = new SpeechSynthesisUtterance(TEXTO_EXPLORA);
       u.lang = 'es-419';
       u.volume = estado.volumen;
-      u.onend = u.onerror = () => { if (audioExplora === u) detenerExplora(); };
+      const voz = speechSynthesis.getVoices().find(v => v.lang.toLowerCase().startsWith('es'));
+      if (voz) u.voice = voz;
+      u.onend = () => { if (audioExplora === u) detenerExplora(); };
+      u.onerror = e => {
+        console.error('EXPLORA: error de voz:', e.error);
+        if (audioExplora === u) detenerExplora();
+      };
       audioExplora = u;
-      speechSynthesis.speak(u);
       bEx.classList.add('sonando');
+      setTimeout(() => { speechSynthesis.resume(); speechSynthesis.speak(u); }, 80);
     });
   }
 }
